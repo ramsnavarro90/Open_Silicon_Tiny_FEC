@@ -4,6 +4,7 @@
  */
 
 `default_nettype none
+`include "design/design.f"
 
 module tt_um_tiny_fec (
     input  wire [7:0] ui_in,    // Dedicated inputs
@@ -16,10 +17,59 @@ module tt_um_tiny_fec (
     input  wire       rst_n     // reset_n - low to reset
 );
 
-  // All output pins must be assigned. If not used, assign to 0.
-  assign uo_out  = ui_in + uio_in;  // Example: ou_out is the sum of ui_in and uio_in
-  assign uio_out = 0;
-  assign uio_oe  = 0;
+  // Encoder signals
+  wire [3:0] edi;
+  wire       esi;
+  wire [3:0] edo;
+  wire       eso;
+  // Decoder signals
+  wire [3:0] ddi;
+  wire       dsi;
+  wire [3:0] ddo;
+  wire       dso;
+  // Loopback control
+  wire       lbd;
+  
+  // Assign IO for the tiny FEC module
+  // Dedicated inputs: ui_in[3:0] = edi, ui_in[7:4] = ddi
+  assign edi = ui_in[3:0];
+  assign ddi = ui_in[7:4];
+
+  // Dedicated outputs: uo_out[3:0] = edo, uo_out[7:4] = ddo
+  assign uo_out = {ddo, edo};
+
+  // Bidirectional IOs
+  //   uio[0] = esi (in)    uio[3] = eso (out)
+  //   uio[1] = dsi (in)    uio[4] = dso (out)
+  //   uio[2] = lbd (in)    uio[7:5] = unused
+  assign esi = uio_in[0];
+  assign dsi = uio_in[1];
+  assign lbd = uio_in[2];
+
+  assign uio_out = {3'b000, dso, eso, 3'b000};
+  assign uio_oe  = 8'b0001_1000;  // only eso and dso drive their pins
+
+  // Instantiate the tiny FEC module
+  tiny_fec_top #(
+    .WIDTH          (4),
+    .DEPTH          (4)
+  ) tiny_fec_top_i (
+    // System signals
+    .clk            (clk),
+    .rst_n          (rst_n),
+    // Encoder signals
+    .edi            (edi),
+    .esi            (esi),
+    .edo            (edo),
+    .eso            (eso),
+    // Decoder signals
+    .ddi            (ddi),
+    .dsi            (dsi),
+    .ddo            (ddo),
+    .dso            (dso),
+    // Loopback control
+    .lbd            (lbd)
+  );
 
   // List all unused inputs to prevent warnings
   wire _unused = &{ena, clk, rst_n, 1'b0};
