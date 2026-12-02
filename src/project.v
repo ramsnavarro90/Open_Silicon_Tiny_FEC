@@ -4,7 +4,7 @@
  */
 
 `default_nettype none
-`include "design/design.f"
+`include "design/design.sv"
 
 module tt_um_tiny_fec (
     input  wire [7:0] ui_in,    // Dedicated inputs
@@ -51,8 +51,8 @@ module tt_um_tiny_fec (
 
   // Instantiate the tiny FEC module
   tiny_fec_top #(
-    .WIDTH          (4),
-    .DEPTH          (4)
+    .WIDTH          (WIDTH),
+    .DEPTH          (DEPTH)
   ) tiny_fec_top_i (
     // System signals
     .clk            (clk),
