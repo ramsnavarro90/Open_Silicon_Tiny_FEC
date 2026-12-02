@@ -1,4 +1,4 @@
-`include "design/defines.svh"
+//`include "design/defines.svh"
 `include "design/utils.sv"
 `include "design/decoder.sv"
 `include "design/decoder_fsm.sv"

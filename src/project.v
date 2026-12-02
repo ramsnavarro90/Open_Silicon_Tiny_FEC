@@ -51,8 +51,8 @@ module tt_um_tiny_fec (
 
   // Instantiate the tiny FEC module
   tiny_fec_top #(
-    .WIDTH          (WIDTH),
-    .DEPTH          (DEPTH)
+    .WIDTH          (4),
+    .DEPTH          (4)
   ) tiny_fec_top_i (
     // System signals
     .clk            (clk),
