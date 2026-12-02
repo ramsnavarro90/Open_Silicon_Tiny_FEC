@@ -49,31 +49,34 @@ module decoder  #(
   assign col_error_found = (col_parity != calc_col_parity);
   assign error_detected  = row_error_found || col_error_found || (calc_total_parity);
 
-  // Erronous bit detection and correction
-  always_comb begin: error_detection_correction
+    // Erroneous bit location (single-error case)
+  logic correct_en;
+
+  always_comb begin: error_locate
     error_row = '0;
     error_col = '0;
-    error_corrected = 0;
-    data_corrected = data_in;
+    for (int i = 0; i < DEPTH; i++)
+      if (row_parity[i] != calc_row_parity[i])
+        error_row = i;
 
-    if(!calc_total_parity) begin
-      if (row_error_found || col_error_found) begin
-        // Look for single row and column where parity differs
-        for (int i = 0; i < DEPTH; i++)
-          if (row_parity[i] != calc_row_parity[i])
-            error_row = i;
-
-        for (int j = 0; j < WIDTH; j++)
-          if (col_parity[j] != calc_col_parity[j])
-            error_col = j;
-
-        // Correct bit in that position
-        data_corrected[error_row][error_col] = ~data_in[error_row][error_col];
-        error_corrected = 1;
-      end
-    end else begin
-      error_corrected = 0;
-    end
+    for (int j = 0; j < WIDTH; j++)
+      if (col_parity[j] != calc_col_parity[j])
+        error_col = j;
   end
+
+  // Correct only when row/column parities are consistent with each other
+  assign correct_en      = !calc_total_parity && (row_error_found || col_error_found);
+  assign error_corrected = correct_en;
+
+  // Flip the bit at (error_row, error_col), all indices are constants here
+  genvar gr, gc;
+  generate
+    for (gr = 0; gr < DEPTH; gr = gr + 1) begin : gen_corr_row
+      for (gc = 0; gc < WIDTH; gc = gc + 1) begin : gen_corr_col
+        assign data_corrected[gr][gc] = data_in[gr][gc] ^
+               (correct_en && (error_row == gr) && (error_col == gc));
+      end
+    end
+  endgenerate
 
 endmodule
