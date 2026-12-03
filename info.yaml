@@ -17,6 +17,15 @@ project:
   # Source files must be in ./src and you must list each source file separately, one per line.
   # Don't forget to also update `PROJECT_SOURCES` in test/Makefile.
   source_files:
+    - "defines.svh"
+    - "utils.sv"
+    - "decoder.sv"
+    - "decoder_fsm.sv"
+    - "decoder_engine.sv"
+    - "encoder.sv"
+    - "encoder_fsm.sv"
+    - "encoder_engine.sv"
+    - "tiny_fec_top.sv"
     - "project.v"
 
 # The pinout of your project. Leave unused pins blank. DO NOT delete or add any pins.

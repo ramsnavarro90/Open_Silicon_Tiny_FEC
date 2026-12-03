@@ -4,7 +4,6 @@
  */
 
 `default_nettype none
-`include "design/design.sv"
 
 module tt_um_tiny_fec (
     input  wire [7:0] ui_in,    // Dedicated inputs
