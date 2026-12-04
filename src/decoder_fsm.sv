@@ -43,7 +43,7 @@ module decoder_fsm (
         next_state = ST_SHIFT_OUT;
       end
       ST_SHIFT_OUT: begin
-        if(sel == 3'd4)
+        if(sel == 3'd3)
           next_state = ST_IDLE;
       end
     endcase
@@ -83,16 +83,7 @@ module decoder_fsm (
           sel     <= 3'b1;
         end
         ST_SHIFT_OUT: begin
-          
-          if(sel == 3'd5) begin
-            dso <= 1'b0;
-            sel <= 3'b0;
-          end
-          begin
-            dso <= dso;
             sel <= sel + 1'b1;
-          end
-
         end
       endcase
     end

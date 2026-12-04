@@ -19,6 +19,7 @@ project:
   source_files:
     - "defines.svh"
     - "utils.sv"
+    - "err_injection.sv"
     - "decoder.sv"
     - "decoder_fsm.sv"
     - "decoder_engine.sv"

@@ -24,41 +24,36 @@ module tiny_fec_top #(
   logic              lb_shift;
   logic [WIDTH:0]    lb_bus;
   wire               lb_en;
-
-  // Encoder engine
-  // TODO: remove these two lines when encoder_engine is enabled
-  assign edo = '0;
-  assign eso = 1'b0;
-//   encoder_engine #(
-//     .WIDTH          (WIDTH),
-//     .DEPTH          (DEPTH)
-//   ) encoder_engine_i (
-//     .clk            (clk),
-//     .rst_n          (rst_n),
-//     .edi            (edi),
-//     .esi            (esi),
-//     .edo            (edo),
-//     .eso            (eso)
-//   );
-  
+ 
   // Loopback control and mux
   `ifdef SYNTHESIS
     assign lb_en = ~lbd;
   `else
     assign lb_en = (lbd === 1'b1) ? 1'b0 : 1'b1;
   `endif
-
   data_mux #(
     .WIDTH          (WIDTH+1),
     .DEPTH          (2)
   ) loopback_mux_i (
-    .data_in        ({{edi, esi}, {ddi, dsi}}),
+    .data_in        ({{edo, eso}, {ddi, dsi}}),
     .sel            (lb_en),
     .data_out       (lb_bus)
   );
-
   assign lb_data  = lb_bus[WIDTH:1];
   assign lb_shift = lb_bus[0];
+
+  // Encoder engine
+  encoder_engine #(
+    .WIDTH          (WIDTH),
+    .DEPTH          (DEPTH)
+  ) encoder_engine_i (
+    .clk            (clk),
+    .rst_n          (rst_n),
+    .edi            (edi),
+    .esi            (esi),
+    .edo            (edo),
+    .eso            (eso)
+  );
 
   // Decoder engine
   decoder_engine #(
