@@ -26,6 +26,9 @@ module tiny_fec_top #(
   wire               lb_en;
 
   // Encoder engine
+  // TODO: remove these two lines when encoder_engine is enabled
+  assign edo = '0;
+  assign eso = 1'b0;
 //   encoder_engine #(
 //     .WIDTH          (WIDTH),
 //     .DEPTH          (DEPTH)
@@ -39,7 +42,11 @@ module tiny_fec_top #(
 //   );
   
   // Loopback control and mux
-  assign lb_en = (lbd === 1'b1) ? 1'b0 : 1'b1;
+  `ifdef SYNTHESIS
+    assign lb_en = ~lbd;
+  `else
+    assign lb_en = (lbd === 1'b1) ? 1'b0 : 1'b1;
+  `endif
 
   data_mux #(
     .WIDTH          (WIDTH+1),
