@@ -37,16 +37,16 @@ module tt_um_tiny_fec (
   // Dedicated outputs: uo_out[3:0] = edo, uo_out[7:4] = ddo
   assign uo_out = {ddo, edo};
 
-  // Bidirectional IOs
-  //   uio[0] = esi (in)    uio[3] = eso (out)
-  //   uio[1] = dsi (in)    uio[4] = dso (out)
-  //   uio[2] = lbd (in)    uio[7:5] = unused
+  // Bidirectional IOs (same order as info.yaml)
+  //   uio[0] = esi (in)    uio[1] = eso (out)
+  //   uio[2] = dsi (in)    uio[3] = dso (out)
+  //   uio[4] = lbd (in)    uio[7:5] = unused
   assign esi = uio_in[0];
-  assign dsi = uio_in[1];
-  assign lbd = uio_in[2];
+  assign dsi = uio_in[2];
+  assign lbd = uio_in[4];
 
-  assign uio_out = {3'b000, dso, eso, 3'b000};
-  assign uio_oe  = 8'b0001_1000;  // only eso and dso drive their pins
+  assign uio_out = {3'b000, 1'b0, dso, 1'b0, eso, 1'b0};
+  assign uio_oe  = 8'b0000_1010;  // only eso (uio[1]) and dso (uio[3]) drive their pins
 
   // Instantiate the tiny FEC module
   tiny_fec_top #(
@@ -71,6 +71,6 @@ module tt_um_tiny_fec (
   );
 
   // List all unused inputs to prevent warnings
-  wire _unused = &{ena, clk, rst_n, 1'b0};
+  wire _unused = &{ena, uio_in[7:5], uio_in[3], uio_in[1], 1'b0};
 
 endmodule
